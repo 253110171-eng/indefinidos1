@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Indefinidos Arcade</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+:root{--bg:#0b0221;--pn:#150a3a;--cy:#00f0ff;--pk:#ff2bd6;--yl:#ffe600;--gr:#39ff88;--rd:#ff4d6d;--tx:#f2eaff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 "Courier New",monospace;padding:14px;min-height:100vh;background-image:linear-gradient(rgba(0,240,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,43,214,.07) 1px,transparent 1px);background-size:32px 32px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.22) 2px 3px)}
+.px{font-family:"Press Start 2P","Courier New",monospace}
+main{max-width:660px;margin:0 auto}
+h1{font-size:1.25rem;line-height:1.5;text-align:center;color:var(--yl);text-shadow:3px 3px 0 var(--pk),0 0 18px var(--pk);margin:10px 0 4px}
+.sub{text-align:center;color:var(--cy);font-size:.6rem;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.2}}
+.box{background:var(--pn);border:4px solid var(--cy);box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--pk),0 0 22px var(--cy);padding:16px;margin:20px 0}
+h2{font-size:.78rem;color:var(--gr);margin:0 0 12px}
+.r{margin:0 0 12px}
+.r b{font-family:"Press Start 2P","Courier New",monospace;font-size:.7rem;color:var(--yl)}
+.r span{color:#c8bbff;font-size:.9rem}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem;text-align:center}
+th,td{border:2px solid #3b2a8a;padding:6px}
+th{color:var(--cy)}
+.warn{color:var(--rd);font-size:.88rem}
+button{font-family:"Press Start 2P","Courier New",monospace;font-size:.75rem;cursor:pointer;color:var(--tx);background:var(--pn);border:3px solid var(--cy);padding:14px 12px;box-shadow:4px 4px 0 var(--pk);transition:transform .08s}
+button:hover{background:#2a1670}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--pk)}
+.go{display:block;width:100%;background:var(--pk);border-color:var(--yl);color:#fff;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:4px 4px 0 var(--yl),0 0 20px var(--pk)}}
+.hud{display:flex;justify-content:space-between;font-size:.62rem;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.hud .s{color:var(--yl)}.hud .l{color:var(--rd)}.hud .c{color:var(--gr)}
+.bar{height:12px;border:3px solid var(--cy);background:var(--bg)}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--pk) 0 8px,var(--yl) 8px 16px);transition:width .3s}
+.sent{font-family:"Press Start 2P","Courier New",monospace;font-size:.95rem;line-height:1.8;margin:20px 0;text-align:center}
+.blank{display:inline-block;min-width:110px;padding:0 6px;border-bottom:4px solid var(--yl);color:var(--yl);animation:bl 1s steps(2) infinite}
+.blank.f{animation:none}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px}
+.opts button{font-size:.8rem}
+.opts .ok{background:var(--gr);color:#04210f;border-color:#fff;box-shadow:4px 4px 0 #0a6b36}
+.opts .bad{background:var(--rd);color:#fff;border-color:#fff;box-shadow:4px 4px 0 #7a1226;animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:16px;padding:10px;border:2px dashed var(--cy);font-size:.95rem}
+.hide{display:none}
+.center{text-align:center}
+.big{font-size:2.6rem}
+.fin{font-size:.8rem;line-height:1.8;color:var(--yl)}
+.row{display:grid;gap:12px;margin-top:16px}
+.hi{color:var(--cy);font-size:.62rem;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1 class="px">INDEFINIDOS<br>ARCADE</h1>
+<div class="sub px">SOME · ANY · NO · EVERY</div>
+
+<section id="rules">
+<div class="box">
+<h2 class="px">▶ CÓMO JUGAR</h2>
+<p>Elige la palabra correcta para completar cada frase. Tienes <b style="color:var(--rd)">3 vidas ♥</b>. Cada acierto suma puntos y las rachas dan <b style="color:var(--yl)">bonus ×</b>.</p>
+</div>
+<div class="box">
+<h2 class="px">📘 LAS REGLAS</h2>
+<p class="r"><b>SOME</b><br><span>Frases <u>afirmativas</u>: “algo / algunos”.<br>I have some friends.</span></p>
+<p class="r"><b>ANY</b><br><span>Frases <u>negativas</u> y <u>preguntas</u>.<br>I don’t have any friends. Do you have any friends?</span></p>
+<p class="r"><b>NO</b><br><span>“Ningún”. Va con verbo <u>afirmativo</u>.<br>I have no friends. (= I don’t have any friends)</span></p>
+<p class="r"><b>EXCEPCIÓN</b><br><span>En ofrecimientos y peticiones se usa <u>some</u>.<br>Would you like some tea?</span></p>
+<p class="r"><b>EVERY</b><br><span>“Todo / todos / cada”, con verbo afirmativo.<br>Everyone loves music.</span></p>
+</div>
+<div class="box tbl">
+<h2 class="px">🧩 COMPUESTOS</h2>
+<table>
+<tr><th></th><th>persona</th><th>cosa</th><th>lugar</th></tr>
+<tr><th>some +</th><td>someone<br>somebody</td><td>something</td><td>somewhere</td></tr>
+<tr><th>any − ?</th><td>anyone<br>anybody</td><td>anything</td><td>anywhere</td></tr>
+<tr><th>no</th><td>no one<br>nobody</td><td>nothing</td><td>nowhere</td></tr>
+<tr><th>every</th><td>everyone<br>everybody</td><td>everything</td><td>everywhere</td></tr>
+</table>
+<p class="warn">⚠ Nada de doble negación: I don’t know <s>nothing</s> → I don’t know <b>anything</b>.</p>
+</div>
+<button class="go" id="start">PRESS START ▶</button>
+<p class="hi px center" id="hi"></p>
+</section>
+
+<section id="game" class="hide">
+<div class="box">
+<div class="hud px"><span class="s" id="sc">SCORE 0</span><span class="c" id="cb"></span><span class="l" id="lv"></span></div>
+<div class="bar"><i id="pb"></i></div>
+<div class="hud px" style="margin:8px 0 0"><span id="qn"></span></div>
+<div class="sent" id="sent"></div>
+<div class="opts" id="opts"></div>
+<div class="fb hide" id="fb"></div>
+<div class="row"><button class="go hide" id="next">NEXT ▶</button></div>
+</div>
+</section>
+
+<section id="end" class="hide">
+<div class="box center">
+<div class="big" id="emo"></div>
+<h2 class="px" id="res" style="font-size:1rem;margin-top:10px"></h2>
+<p class="fin px" id="fs"></p>
+<p id="msg"></p>
+<div class="row">
+<button class="go" id="again">CONTINUE? ▶ JUGAR</button>
+<button id="rv">📘 REGLAS</button>
+</div>
+</div>
+</section>
+</main>
+
+<script>
+var Q=[
+["I have ___ friends in Mexico.",["some","any","no"],0,"Frase afirmativa → <b>some</b>."],
+["Do you have ___ questions?",["some","any","no"],1,"Pregunta normal → <b>any</b>."],
+["There isn’t ___ milk in the fridge.",["some","any","no"],1,"Frase negativa (isn’t) → <b>any</b>."],
+["Look! ___ is at the door.",["Someone","Anyone","Nobody"],0,"Frase afirmativa, hay una persona → <b>Someone</b>."],
+["I don’t know ___ in this city.",["someone","anyone","everyone"],1,"Verbo negativo (don’t) → <b>anyone</b>."],
+["I’m broke. I have ___ money.",["some","any","no"],2,"El verbo es afirmativo (have), así que usamos <b>no</b>."],
+["Would you like ___ coffee?",["some","any","no"],0,"Es un ofrecimiento → <b>some</b>."],
+["We didn’t go ___ on holiday.",["somewhere","anywhere","nowhere"],1,"Verbo negativo (didn’t) → <b>anywhere</b>."],
+["___ loves pizza! It’s so popular.",["Everyone","Anyone","No one"],0,"Significa “todo el mundo” → <b>Everyone</b>."],
+["I looked everywhere but I found ___.",["something","anything","nothing"],2,"Verbo afirmativo (found) + sentido negativo → <b>nothing</b>."]
+];
+var $=function(i){return document.getElementById(i)};
+var i,score,lives,streak,best,locked,hi=0,ac=null;
+function beep(f,d,t){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=t||"square";o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function show(id){["rules","game","end"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});window.scrollTo(0,0)}
+function hud(){$("sc").textContent="SCORE "+score;$("lv").textContent="♥".repeat(lives)+"♡".repeat(3-lives);$("cb").textContent=streak>1?"COMBO ×"+streak:""}
+function start(){i=0;score=0;lives=3;streak=0;best=0;show("game");beep(660,.1);load()}
+function load(){
+ locked=false;var q=Q[i];
+ $("qn").textContent="LEVEL "+(i+1)+"/"+Q.length;
+ $("pb").style.width=(i/Q.length*100)+"%";
+ $("sent").innerHTML=q[0].replace("___",'<span class="blank">&nbsp;?&nbsp;</span>');
+ $("opts").innerHTML="";
+ q[1].forEach(function(t,k){var b=document.createElement("button");b.textContent=t;b.onclick=function(){pick(k,b)};$("opts").appendChild(b)});
+ $("fb").classList.add("hide");$("next").classList.add("hide");hud();
+}
+function pick(k,b){
+ if(locked)return;locked=true;var q=Q[i],bs=$("opts").children,good=k===q[2];
+ if(good){streak++;best=Math.max(best,streak);score+=100*streak;b.classList.add("ok");beep(880,.12);setTimeout(function(){beep(1175,.15)},120)}
+ else{streak=0;lives--;b.classList.add("bad");bs[q[2]].classList.add("ok");beep(150,.35,"sawtooth")}
+ $("sent").innerHTML=q[0].replace("___",'<span class="blank f">'+q[1][q[2]]+'</span>');
+ $("fb").innerHTML=(good?"✅ ¡CORRECTO! ":"💥 UPS. ")+q[3];
+ $("fb").classList.remove("hide");hud();
+ var over=lives<=0||i===Q.length-1;
+ $("next").textContent=over?"RESULTADO ▶":"NEXT ▶";
+ $("next").classList.remove("hide");
+}
+$("next").onclick=function(){if(lives<=0||i===Q.length-1)finish();else{i++;load()}};
+function finish(){
+ show("end");var win=lives>0;
+ if(score>hi){hi=score}
+ $("emo").textContent=win?(lives===3?"🏆":"🎉"):"👾";
+ $("res").textContent=win?"¡NIVEL COMPLETADO!":"GAME OVER";
+ $("fs").innerHTML="SCORE "+score+"<br>MEJOR RACHA ×"+best+"<br>HI-SCORE "+hi;
+ $("msg").textContent=win?(lives===3?"¡Perfecto! Dominas los indefinidos.":"¡Muy bien! Intenta pasarlo sin perder vidas."):"Repasa las reglas e inténtalo otra vez.";
+ beep(win?1047:110,.4,win?"square":"sawtooth");
+}
+$("start").onclick=start;$("again").onclick=start;
+$("rv").onclick=function(){$("hi").textContent=hi?"HI-SCORE "+hi:"";show("rules")};
+</script>
+</body>
+</html>
