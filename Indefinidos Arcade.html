@@ -44,6 +44,7 @@ button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--pk)}
 .opts .bad{background:var(--rd);color:#fff;border-color:#fff;box-shadow:4px 4px 0 #7a1226;animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .fb{margin-top:16px;padding:10px;border:2px dashed var(--cy);font-size:.95rem}
+.tbar{margin-top:8px}.tbar i{background:var(--gr);width:100%;transition:width 1s linear}.tbar.low i{background:var(--rd)}.tr{text-align:center;color:#c8bbff;font-size:.9rem;margin:-8px 0 16px}
 .hide{display:none}
 .center{text-align:center}
 .big{font-size:2.6rem}
@@ -60,7 +61,7 @@ button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--pk)}
 <section id="rules">
 <div class="box">
 <h2 class="px">▶ CÓMO JUGAR</h2>
-<p>Elige la palabra correcta para completar cada frase. Tienes <b style="color:var(--rd)">3 vidas ♥</b>. Cada acierto suma puntos y las rachas dan <b style="color:var(--yl)">bonus ×</b>.</p>
+<p>Elige la palabra correcta para completar cada frase. Tienes <b style="color:var(--cy)">20 segundos ⏱</b> por pregunta y <b style="color:var(--rd)">3 vidas ♥</b>. Si se acaba el tiempo, pierdes una vida. Cada acierto suma puntos y las rachas dan <b style="color:var(--yl)">bonus ×</b>.</p>
 </div>
 <div class="box">
 <h2 class="px">📘 LAS REGLAS</h2>
@@ -89,8 +90,8 @@ button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--pk)}
 <div class="box">
 <div class="hud px"><span class="s" id="sc">SCORE 0</span><span class="c" id="cb"></span><span class="l" id="lv"></span></div>
 <div class="bar"><i id="pb"></i></div>
-<div class="hud px" style="margin:8px 0 0"><span id="qn"></span></div>
-<div class="sent" id="sent"></div>
+<div class="hud px" style="margin:8px 0 0"><span id="qn"></span><span id="tt">⏱ 20</span></div><div class="bar tbar"><i id="tb"></i></div>
+<div class="sent" id="sent"></div><div class="tr" id="tr"></div>
 <div class="opts" id="opts"></div>
 <div class="fb hide" id="fb"></div>
 <div class="row"><button class="go hide" id="next">NEXT ▶</button></div>
@@ -113,25 +114,25 @@ button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--pk)}
 
 <script>
 var Q=[
-["I have ___ friends in Mexico.",["some","any","no"],0,"Frase afirmativa → <b>some</b>."],
-["Do you have ___ questions?",["some","any","no"],1,"Pregunta normal → <b>any</b>."],
-["There isn’t ___ milk in the fridge.",["some","any","no"],1,"Frase negativa (isn’t) → <b>any</b>."],
-["Look! ___ is at the door.",["Someone","Anyone","Nobody"],0,"Frase afirmativa, hay una persona → <b>Someone</b>."],
-["I don’t know ___ in this city.",["someone","anyone","everyone"],1,"Verbo negativo (don’t) → <b>anyone</b>."],
-["I’m broke. I have ___ money.",["some","any","no"],2,"El verbo es afirmativo (have), así que usamos <b>no</b>."],
-["Would you like ___ coffee?",["some","any","no"],0,"Es un ofrecimiento → <b>some</b>."],
-["We didn’t go ___ on holiday.",["somewhere","anywhere","nowhere"],1,"Verbo negativo (didn’t) → <b>anywhere</b>."],
-["___ loves pizza! It’s so popular.",["Everyone","Anyone","No one"],0,"Significa “todo el mundo” → <b>Everyone</b>."],
-["I looked everywhere but I found ___.",["something","anything","nothing"],2,"Verbo afirmativo (found) + sentido negativo → <b>nothing</b>."]
+["I’m thirsty. I want ___ water.",["some","any","no"],0,"Frase afirmativa → <b>some</b>.","Tengo sed. Quiero un poco de agua."],
+["Is there ___ milk in the fridge?",["some","any","no"],1,"Pregunta normal → <b>any</b>.","¿Hay leche en el refrigerador?"],
+["I’m tired. I don’t want to go ___ today.",["somewhere","anywhere","nowhere"],1,"Verbo negativo (don’t) → <b>anywhere</b>.","Estoy cansado. No quiero ir a ningún lado hoy."],
+["Listen! ___ is knocking on the door.",["Someone","Anyone","Nobody"],0,"Frase afirmativa, hay una persona → <b>Someone</b>.","¡Escucha! Alguien está tocando la puerta."],
+["The room is empty. I don’t see ___ inside.",["someone","anyone","everyone"],1,"Verbo negativo (don’t) → <b>anyone</b>.","El cuarto está vacío. No veo a nadie adentro."],
+["My wallet is empty. I have ___ money.",["some","any","no"],2,"El verbo es afirmativo (have), así que usamos <b>no</b>.","Mi cartera está vacía. No tengo dinero."],
+["You look cold. Would you like ___ hot chocolate?",["some","any","no"],0,"Es un ofrecimiento → <b>some</b>.","Te ves con frío. ¿Quieres un poco de chocolate caliente?"],
+["I can’t find my keys. I looked ___!",["somewhere","anywhere","everywhere"],2,"Significa “en todos lados” → <b>everywhere</b>.","No encuentro mis llaves. ¡Busqué en todos lados!"],
+["Open the box. There is ___ inside. It’s empty.",["something","anything","nothing"],2,"Verbo afirmativo (is) + sentido negativo → <b>nothing</b>.","Abre la caja. No hay nada adentro. Está vacía."],
+["The exam was easy. ___ in my class passed it.",["Everyone","Anyone","No one"],0,"Significa “todos” → <b>Everyone</b>.","El examen fue fácil. Todos en mi clase lo aprobaron."]
 ];
 var $=function(i){return document.getElementById(i)};
-var i,score,lives,streak,best,locked,hi=0,ac=null;
+var i,score,lives,streak,best,locked,hi=0,ac=null,tm,left=20;
 function beep(f,d,t){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=t||"square";o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function show(id){["rules","game","end"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});window.scrollTo(0,0)}
 function hud(){$("sc").textContent="SCORE "+score;$("lv").textContent="♥".repeat(lives)+"♡".repeat(3-lives);$("cb").textContent=streak>1?"COMBO ×"+streak:""}
 function start(){i=0;score=0;lives=3;streak=0;best=0;show("game");beep(660,.1);load()}
 function load(){
- locked=false;var q=Q[i];
+ locked=false;var q=Q[i];$("tr").textContent=q[4];startT();
  $("qn").textContent="LEVEL "+(i+1)+"/"+Q.length;
  $("pb").style.width=(i/Q.length*100)+"%";
  $("sent").innerHTML=q[0].replace("___",'<span class="blank">&nbsp;?&nbsp;</span>');
@@ -139,12 +140,14 @@ function load(){
  q[1].forEach(function(t,k){var b=document.createElement("button");b.textContent=t;b.onclick=function(){pick(k,b)};$("opts").appendChild(b)});
  $("fb").classList.add("hide");$("next").classList.add("hide");hud();
 }
+function tick(f){$("tt").textContent="⏱ "+left;var low=left<=5,t=$("tb");$("tt").style.color=low?"var(--rd)":"";t.parentNode.classList.toggle("low",low);if(f){t.style.transition="none";t.style.width="100%";void t.offsetWidth;t.style.transition=""}else{t.style.width=(left/20*100)+"%"}if(low&&left>0)beep(1000,.05)}
+function startT(){clearInterval(tm);left=20;tick(true);tm=setInterval(function(){left--;tick();if(left<=0){clearInterval(tm);pick(-1,null)}},1000)}
 function pick(k,b){
- if(locked)return;locked=true;var q=Q[i],bs=$("opts").children,good=k===q[2];
- if(good){streak++;best=Math.max(best,streak);score+=100*streak;b.classList.add("ok");beep(880,.12);setTimeout(function(){beep(1175,.15)},120)}
- else{streak=0;lives--;b.classList.add("bad");bs[q[2]].classList.add("ok");beep(150,.35,"sawtooth")}
+ if(locked)return;locked=true;clearInterval(tm);var q=Q[i],bs=$("opts").children,good=k===q[2];
+ if(good){streak++;best=Math.max(best,streak);score+=100*streak+left*5;b.classList.add("ok");beep(880,.12);setTimeout(function(){beep(1175,.15)},120)}
+ else{streak=0;lives--;if(b)b.classList.add("bad");bs[q[2]].classList.add("ok");beep(150,.35,"sawtooth")}
  $("sent").innerHTML=q[0].replace("___",'<span class="blank f">'+q[1][q[2]]+'</span>');
- $("fb").innerHTML=(good?"✅ ¡CORRECTO! ":"💥 UPS. ")+q[3];
+ $("fb").innerHTML=(good?"✅ ¡CORRECTO! +"+left*5+" por rapidez. ":k<0?"⏰ ¡SE ACABÓ EL TIEMPO! ":"💥 UPS. ")+q[3];
  $("fb").classList.remove("hide");hud();
  var over=lives<=0||i===Q.length-1;
  $("next").textContent=over?"RESULTADO ▶":"NEXT ▶";
